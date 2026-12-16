@@ -259,11 +259,11 @@ export type RunListItem = (RunSummary & { allowedActions: string[] }) | {
   queue: RunQueue;
 };
 
-function navigationRun(run: RunRecord) {
+function navigationRun(run: RunRecord, patchCount: number) {
   const { id, topicId, title, runType, status, directoryPath, relativeDirectory, version,
     archiveCategory, disposition, favorite, lastActivityAt, candidateStatus } = run;
   return { id, topicId, title, runType, status, directoryPath, relativeDirectory, version,
-    archiveCategory, disposition, favorite: favorite === true, lastActivityAt, candidateStatus };
+    archiveCategory, disposition, favorite: favorite === true, lastActivityAt, candidateStatus, patchCount };
 }
 
 export interface ListRunsResult {
@@ -630,9 +630,10 @@ export class RunService {
     // 先做轻量分类和分页。即使请求完整摘要，也只检查本页涉及的目录。
     const base = topicIds.flatMap(id => {
       const states = this.runs.patchStatesByRun(id);
-      return this.runs.listByTopic(id).map(run => ({
-        run, queue: classifyRunQueue(run, states.get(run.id) ?? []), lastActivityAt: run.lastActivityAt,
-      }));
+      return this.runs.listByTopic(id).map(run => {
+        const patches = states.get(run.id) ?? [];
+        return { run, queue: classifyRunQueue(run, patches), lastActivityAt: run.lastActivityAt, patchCount: patches.length };
+      });
     }).filter(({ run }) =>
       (command.runType === undefined || run.runType === command.runType) &&
       (command.status === undefined || run.status === command.status) &&
@@ -655,10 +656,16 @@ export class RunService {
         || right.run.id.localeCompare(left.run.id));
     const hasMore = afterCursor.length > command.limit;
     const page = afterCursor.slice(0, command.limit);
-    const items: RunListItem[] = command.view === "navigation"
-      ? page.map(({ run, queue }) => ({ run: navigationRun(run), queue }))
-      : (await this.governance.summarizePage(page.map(row => row.run), topics))
+    let items: RunListItem[];
+    if (command.view === "navigation") {
+      const archived = this.runs.patchCountsByRun(page.filter(row => row.queue === "archived").map(row => row.run.id));
+      items = page.map(({ run, queue, patchCount }) => ({
+        run: navigationRun(run, archived.get(run.id) ?? patchCount), queue,
+      }));
+    } else {
+      items = (await this.governance.summarizePage(page.map(row => row.run), topics))
         .map(summary => ({ ...summary, allowedActions: this.allowedActions(summary.run, summary) }));
+    }
     trace.step("read_runs", {
       itemCount: items.length,
       hasMore,

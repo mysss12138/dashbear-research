@@ -178,6 +178,7 @@ function ReportFolder(props: ReportFolderProps) {
 
 interface CachedRunBundle {
   detail: any;
+  listedPatchCount?: number;
   tree?: RunTreeNode[];
   treeToken?: number;
   docs: Map<string, any>;
@@ -429,6 +430,7 @@ export const TasksView: React.FC<Props> = ({
 
   const directory = selectedListRun?.directoryPath;
   const selectedVersion = selectedListRun?.version;
+  const listedPatchCount = selectedListRun?.patchCount;
   const readDocument = (id: string, dir: string, relativePath: string) =>
     requests.current.read(JSON.stringify(["doc", id, dir, relativePath]), () =>
       window.dashbear.readRunDocument({ runId: id, relativePath, directoryPath: dir }));
@@ -452,14 +454,19 @@ export const TasksView: React.FC<Props> = ({
     const valid = cached && (!directory || cached.detail.run.directoryPath === directory)
       && (!selectedVersion || cached.detail.run.version === selectedVersion);
     const bundle: CachedRunBundle = valid ? cached : { detail: null, docs: new Map() };
-    if (selectedListRun) bundle.detail = { ...bundle.detail, run: selectedListRun };
+    if (selectedListRun) {
+      // 新增补丁不一定改变 Run 版本，导航计数变化时仅淘汰旧补丁列表。
+      const patches = bundle.listedPatchCount === listedPatchCount ? bundle.detail?.patches : undefined;
+      bundle.detail = { ...bundle.detail, run: selectedListRun, patches };
+      bundle.listedPatchCount = listedPatchCount;
+    }
     setDetail(bundle.detail);
     if (bundle.detail) remember(runCacheRef.current, id, bundle, 24);
     if (bundle.detail && detailTab !== "patches") return;
 
     let alive = true;
     setTabLoading(true);
-    void requests.current.read("detail:" + id, () => window.dashbear.getRun(id)).then(d => {
+    void requests.current.read(JSON.stringify(["detail", id, listedPatchCount]), () => window.dashbear.getRun(id)).then(d => {
       if (!alive) return;
       bundle.detail = d;
       remember(runCacheRef.current, id, bundle, 24);
@@ -468,7 +475,7 @@ export const TasksView: React.FC<Props> = ({
       if (alive) onToast(error instanceof Error ? error.message : String(error), true);
     }).finally(() => { if (alive) setTabLoading(false); });
     return () => { alive = false; };
-  }, [selectedRunId, directory, selectedVersion, detailTab, visible, refreshToken, revision]);
+  }, [selectedRunId, directory, selectedVersion, listedPatchCount, detailTab, visible, refreshToken, revision]);
 
   const readerDir = visible && detailTab !== "patches" && detail?.run?.id === selectedRunId
     ? detail?.run?.directoryPath : undefined;
@@ -953,6 +960,7 @@ export const TasksView: React.FC<Props> = ({
   const activeQueueMeta = QUEUES.find(q => q.id === queue);
   const isArchivedRun = detail?.run?.status === "archived" || queue === "archived";
   const patches: any[] = useMemo(() => (Array.isArray(detail?.patches) ? detail.patches : []), [detail]);
+  const patchCount = Array.isArray(detail?.patches) ? patches.length : listedPatchCount;
   const selectedPatch = useMemo(
     () => patches.find(p => p.id === selectedPatchId) ?? patches[0] ?? null,
     [patches, selectedPatchId],
@@ -1240,7 +1248,7 @@ export const TasksView: React.FC<Props> = ({
                         onNavChange?.({ queue, runId: selectedRunId, docPath, detailTab: "patches" }, "push");
                       }}
                     >
-                      Patch{patches.length > 0 ? ` ${patches.length}` : ""}
+                      Patch{patchCount != null ? ` ${patchCount}` : ""}
                     </button>
                   </div>
                 </div>

@@ -5,6 +5,7 @@ const execute = promisify(require("node:child_process").execFile);
 const { versionStore, cli } = require("./version-store.cjs");
 const { runtimePaths, exists, readJson } = require("./kernel-runtime.cjs");
 const { KernelProcess } = require("./kernel-process.cjs");
+const { installArgs, prepareRuntime } = require("../../shared/install-dependencies.cjs");
 const project = "Lin-zhijie/dashbear-research.git";
 const repository = "https://github.com/" + project;
 const sshRepository = "git@github.com:" + project;
@@ -116,8 +117,8 @@ function createUpdater(root, notify, command = run) {
       await command(cwd, "git", ["checkout", "--quiet", "--detach", commit]);
       if (store.version(id) !== version) throw Error("标签与 package.json 版本不一致。");
       stage("安装依赖", 2, 5);
-      await command(cwd, "npm", ["ci", "--include=dev", "--prefer-offline", "--no-audit", "--no-fund"], 900000);
-      await command(cwd, node, ["-e", "require('electron');new(require('better-sqlite3'))(':memory:').close()"]);
+      await command(cwd, "npm", installArgs(false), 900000);
+      await prepareRuntime((args, timeout) => command(cwd, node, args, timeout));
       stage("构建工作台和内核", 3, 5);
       await command(cwd, "npm", ["run", "build"], 600000);
       stage("构建命令行工具", 4, 5);

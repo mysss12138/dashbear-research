@@ -1339,7 +1339,7 @@ if (selectedRoot !== projectRoot) {
     try {
       await startKernel({ automatic: true });
     } catch (error) {
-      agentStatus = { agents: [], error: "内核初始化失败，请在内核运行页查看详情。" };
+      agentStatus = { agents: [], error: "内核初始化失败，请在「内核服务」查看详情。" };
       publishState();
     }
     if (smokeScreenshot) void runSmokeCapture();

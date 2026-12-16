@@ -1,3 +1,4 @@
+import { globalViewTitles } from "../types.js";
 import { AppUpdateCard } from "./AppUpdateCard.js";
 import { RunSettingsCard } from "./RunSettingsCard.js";
 import { AgentConnections } from "./AgentConnections.js";
@@ -140,12 +141,12 @@ export const SettingsView: React.FC<Props> = ({
 
   return (
     <div className="db-page-scroll" data-testid={`view-global-${section}`}>
-      {/* ===== 1. 内核运行 ===== */}
+      {/* ===== 1. 内核服务 ===== */}
       {section === "kernel" && (
         <div data-testid="settings-kernel">
           <div className="db-page-header">
             <div>
-              <h1>内核运行</h1>
+              <h1>{globalViewTitles.kernel}</h1>
               <p className="db-page-subtitle">管理本机 DashBear MCP 内核服务、运行指标与实时日志。</p>
             </div>
             <div className="db-toolbar-group">
@@ -190,14 +191,14 @@ export const SettingsView: React.FC<Props> = ({
         </div>
       )}
 
-      {/* ===== 2. 接入到AI ===== */}
+      {/* ===== 2. AI 客户端接入 ===== */}
       {section === "mcp" && (
         <div data-testid="settings-mcp">
           <AgentConnections state={state} onStateUpdated={onStateUpdated} onToast={onToast} />
         </div>
       )}
 
-      {/* ===== 3. 工具清单与接口文档 ===== */}
+      {/* ===== 3. 命令与接口 ===== */}
       {section === "tools" && (
         <ToolsView plugins={plugins} request={toolsNavRequest} onNavigate={onToolsNavChange} onToast={onToast} kernelState={kernelState} />
       )}
@@ -207,7 +208,7 @@ export const SettingsView: React.FC<Props> = ({
         <div data-testid="settings-plugins">
           <div className="db-page-header">
             <div>
-              <h1>插件管理</h1>
+              <h1>{globalViewTitles.plugins}</h1>
               <p className="db-page-subtitle">选择插件目录完成安装。支持独立运行的插件也可以从这里打开。</p>
             </div>
           </div>
@@ -350,7 +351,7 @@ export const SettingsView: React.FC<Props> = ({
         <div data-testid="settings-diagnostics">
           <div className="db-page-header">
             <div>
-              <h1>诊断与交互轨迹</h1>
+              <h1>{globalViewTitles.diagnostics}</h1>
               <p className="db-page-subtitle">查看内核应用调用轨迹与 MCP Wire 原始往返明细。</p>
             </div>
             <div className="db-seg">
@@ -400,7 +401,7 @@ export const SettingsView: React.FC<Props> = ({
         <div data-testid="settings-appearance">
           <div className="db-page-header">
             <div>
-              <h1>外观与通用</h1>
+              <h1>{globalViewTitles.appearance}</h1>
               <p className="db-page-subtitle">检查软件更新，设置主题、点缀色与 Run 自动维护。</p>
             </div>
           </div>

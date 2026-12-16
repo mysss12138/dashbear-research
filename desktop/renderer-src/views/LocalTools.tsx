@@ -1,3 +1,4 @@
+import { globalViewTitles } from "../types.js";
 import { useProviders } from "./ProviderModels.js";
 import React, { useEffect, useRef, useState } from "react";
 import { installing, installTools, watchInstallation, type Installation, type Tool } from "./tool-install.js";
@@ -60,8 +61,8 @@ export function AgentManager({ agent = "" }: { agent?: string }) {
   return (
     <div className="db-page-scroll wb wb-manager">
       <section>
-        <h2>Agent 管理</h2>
-        <p className="wb-muted">管理这台电脑上的命令行工具，以及各课题共用的模型和供应商。</p>
+        <h2>{globalViewTitles.agents}</h2>
+        <p className="wb-muted">安装和更新本机 AI 工具，配置模型与供应商。</p>
         <LocalTools initialAgent={agent} />
       </section>
     </div>
@@ -306,7 +307,7 @@ export function LocalTools({
     <>
       {onClose && (
         <div className="wb-row">
-          <h2 className="wb-grow">本机工具</h2>
+          <h2 className="wb-grow">{globalViewTitles.agents}</h2>
           <button className="db-btn ghost" onClick={onClose}>
             关闭
           </button>
@@ -314,7 +315,7 @@ export function LocalTools({
       )}
       <div className="wb-tabs">
         <button aria-pressed={!provider} onClick={() => setProvider(false)}>
-          Agent配置
+          Agent 配置
         </button>
         <button aria-pressed={provider} onClick={() => setProvider(true)}>
           模型与供应商
@@ -399,7 +400,7 @@ export default function ToolsButton() {
   return (
     <>
       <button className="db-btn" onClick={() => setOpen(true)}>
-        本机工具与供应商
+        {globalViewTitles.agents}
       </button>
       {open && <LocalTools onClose={() => setOpen(false)} />}
     </>

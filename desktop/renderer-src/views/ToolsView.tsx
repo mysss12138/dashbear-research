@@ -1,3 +1,4 @@
+import { globalViewTitles } from "../types.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRightIcon, BlocksIcon, BookOpenIcon, CopyIcon, RefreshIcon, SearchIcon, TerminalIcon } from "../icons.js";
 import { TaskRequests } from "../task-requests.js";
@@ -140,7 +141,10 @@ export function ToolsView({ plugins, request, onNavigate, kernelState, onToast }
 
   return <section className="tc" data-testid="settings-tools">
     <header>
-      <h1>工具与接口</h1>
+      <div>
+        <h1>{globalViewTitles.tools}</h1>
+        <p className="db-page-subtitle">查阅 MCP 工具、CLI 命令及接口文档。</p>
+      </div>
       <div className="tc-tabs">{tabs.map(([id, label, Icon]) =>
         <button key={id} data-catalog-tab={id} aria-pressed={tab === id} onClick={() => navigate({ subTab: id })}>
           <Icon />{label}

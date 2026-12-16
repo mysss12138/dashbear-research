@@ -25,8 +25,9 @@
   align-items: center;
   gap: 12px;
 }
-.tc header { justify-content: space-between; border-bottom: 1px solid var(--line); }
-.tc h1 { margin: 0 0 14px; font-size: 20px; font-weight: 650; }
+.tc header { flex-wrap: wrap; align-items: flex-end; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.tc header .db-page-subtitle { margin-bottom: 12px; }
+.tc h1 { margin: 0; font-size: 20px; font-weight: 650; }
 .tc-tabs { gap: 18px; }
 .tc-tabs button { padding: 4px 3px 15px; border-radius: 0; position: relative; font-weight: 500; }
 .tc-tabs button:hover { background: transparent; color: var(--accent); }

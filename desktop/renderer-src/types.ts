@@ -20,7 +20,17 @@ export type ThemeMode = "system" | "light" | "dark";
 export type AccentMode = "graphite" | "indigo" | "emerald";
 
 export type TopicModuleId = "overview" | "tasks" | "files" | "git" | "sessions" | `plugin:${string}`;
-export type GlobalViewId = "kernel" | "agents" | "mcp" | "tools" | "plugins" | "guidance" | "diagnostics" | "appearance";
+export const globalViewTitles = {
+  kernel: "内核服务",
+  mcp: "AI 客户端接入",
+  agents: "AI 工具管理",
+  plugins: "插件管理",
+  guidance: "科研经验库",
+  tools: "命令与接口",
+  diagnostics: "诊断与日志",
+  appearance: "外观与通用",
+} as const;
+export type GlobalViewId = keyof typeof globalViewTitles;
 
 export interface ReportItem {
   relativePath: string;

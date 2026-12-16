@@ -1,3 +1,4 @@
+import { globalViewTitles } from "../types.js";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDownIcon, ChevronRightIcon, CopyIcon, SettingsIcon, TerminalIcon } from "../icons.js";
@@ -713,7 +714,7 @@ export default function Sessions({
               ))}
               <button onClick={() => void open("shell")}>Shell</button>
               <hr />
-              <button onClick={() => setManage("all")}>本机工具与供应商</button>
+              <button onClick={() => setManage("all")}>{globalViewTitles.agents}</button>
             </>
           )}
         </SessionMenu>
@@ -747,8 +748,8 @@ export default function Sessions({
                   )}
                   <button
                     className="db-icon-btn"
-                    title="本机工具与供应商"
-                    aria-label="本机工具与供应商"
+                    title={globalViewTitles.agents}
+                    aria-label={globalViewTitles.agents}
                     onClick={() => setManage("all")}
                   >
                     <SettingsIcon />
@@ -781,10 +782,10 @@ export default function Sessions({
                   {!current && !missingRuntime && (
                     <button
                       className="db-btn ghost"
-                      aria-label="本机工具与供应商"
+                      aria-label={globalViewTitles.agents}
                       onClick={() => setManage("all")}
                     >
-                      本机工具与供应商
+                      {globalViewTitles.agents}
                     </button>
                   )}
                 </div>

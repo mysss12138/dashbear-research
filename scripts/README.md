@@ -4,7 +4,7 @@
 
 | 资产 | 用途 |
 |---|---|
-| [setup.mjs](setup.mjs) | `npm run setup` 一次安装依赖、内核、界面、命令行和 Windows 快捷入口。 |
+| [setup.mjs](setup.mjs) | 首次安装或补齐已有依赖，验证 SQLite 与 Electron，构建内核、界面、命令行和 Windows 快捷入口。 |
 | [build-cli.mjs](build-cli.mjs) | 从主干注册定义生成离线帮助，打包命令客户端。 |
 | [pack-cli.mjs](pack-cli.mjs) | 生成 Windows 或 Linux 单文件命令。 |
 | [install-cli.mjs](install-cli.mjs) | 当前用户安装与按哈希核对的卸载。 |

@@ -1,3 +1,4 @@
+import { globalViewTitles } from "../types.js";
 import React, { useMemo, useState } from "react";
 import { FolderIcon, PinIcon, RefreshIcon, SearchIcon } from "../icons.js";
 import {
@@ -256,7 +257,7 @@ export const AllTopicsView: React.FC<Props> = ({
         <div className="db-empty" style={{ marginTop: 96 }} data-testid="empty-no-topics">
           <strong>欢迎使用 DashBear 科研工作台</strong>
           <span>
-            选择已有项目文件夹新建课题，或先在「接入到AI」连接客户端。重启客户端后，在项目中新建会话，告诉 AI「把这个项目注册成课题」。
+            选择已有项目文件夹新建课题，或先在「{globalViewTitles.mcp}」连接客户端。重启客户端后，在项目中新建会话，告诉 AI「把这个项目注册成课题」。
           </span>
           <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
             <button
@@ -268,7 +269,7 @@ export const AllTopicsView: React.FC<Props> = ({
               新建课题
             </button>
             <button type="button" className="db-btn" onClick={onOpenMcp}>
-              接入到AI
+              连接 AI
             </button>
           </div>
         </div>

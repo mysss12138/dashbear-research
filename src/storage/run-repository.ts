@@ -746,6 +746,16 @@ export class RunRepository {
     return grouped;
   }
 
+  /** 归档任务不参与队列状态查询，只按当前导航页的 ID 批量计数。 */
+  patchCountsByRun(runIds: string[]): Map<string, number> {
+    if (!runIds.length) return new Map();
+    const rows = this.db.prepare(`
+      SELECT run_id, COUNT(*) AS total FROM patches
+      WHERE run_id IN (${runIds.map(() => "?").join(",")}) GROUP BY run_id
+    `).all(...runIds) as { run_id: string; total: number }[];
+    return new Map(rows.map(row => [row.run_id, row.total]));
+  }
+
   activePatchPaths(topicId: string): Map<string, Set<string>> {
     const rows = this.db.prepare(`
       SELECT p.run_id, p.affected_paths_json FROM patches p JOIN runs r ON r.id = p.run_id

@@ -153,13 +153,16 @@ const assertions = [
   ["桌面图标与全套页面截图正常生成", screenshotExists && state?.desktopIconLoaded === true
     && (await Promise.all(extraScreenshots.map(p => fs.stat(p).then(() => true, () => false)))).every(Boolean)],
   [
-    "纯白主画布 rgb(255,255,255) + rgb(250,250,250) 侧边栏 + 可拖拽调宽 + MiniMax 顶部全局导航",
+    "纯白主画布 rgb(255,255,255) + rgb(250,250,250) 侧边栏 + 可拖拽调宽 + 全局导航名称、分组与顺序",
     state?.designAudit?.mainBgColor === "rgb(255, 255, 255)"
     && state?.designAudit?.sidebarBgColor === "rgb(250, 250, 250)"
     && state?.designAudit?.hasSideResizer === true
     && state.designAudit.bearLoaded && state.designAudit.noPluginShortcut && state.designAudit.commitsFirst
     && state.designAudit.runSettings
-    && ["kernel", "mcp", "tools", "plugins", "guidance", "diagnostics"].every(k => state?.designAudit?.globalNavs?.includes(k))
+    && state.designAudit.globalNavs.join(",") === "kernel,mcp,agents,plugins,guidance,tools,diagnostics,appearance"
+    && JSON.stringify(state.designAudit.globalGroups) === JSON.stringify([
+      ["内核服务"], ["AI 客户端接入", "AI 工具管理", "插件管理"], ["科研经验库", "命令与接口"], ["诊断与日志"],
+    ])
     && ["tasks", "files", "git", "overview"].every(m => state?.designAudit?.navModules?.includes(m))
     && (expectedPluginModule === null
       ? !state?.designAudit?.navModules?.some(m => String(m).startsWith("plugin:"))
@@ -167,7 +170,7 @@ const assertions = [
     && !state?.designAudit?.navModules?.includes("archive"),
   ],
   [
-    "新开概览、课题文件、报告与文件隔离、双区侧栏拖动与恢复、滚动恢复、PDF 和已归档队列",
+    "新开概览、课题文件、Patch 首屏计数、报告与文件隔离、双区侧栏拖动与恢复、滚动恢复、PDF 和已归档队列",
     state?.tasksUi?.rows >= 1
     && state?.tasksUi?.hasFilesTree === true
     && state?.tasksUi?.subDocLoaded === true
@@ -175,6 +178,7 @@ const assertions = [
     && state?.tasksUi?.hasArchivedTab === true
     && state?.tasksUi?.startsOnOverview === true
     && state?.tasksUi?.isolated === true
+    && state.tasksUi.initialPatchLabel === "Patch 0"
     && state?.tasksUi?.folded === true
     && state.tasksUi.resized && state.tasksUi.remembered && state.tasksUi.keyboard && state.tasksUi.reset && state.tasksUi.separateScroll
     && state.tasksUi.fixed && state.tasksUi.scoped && state.tasksUi.switched && state.tasksUi.pdfRail
@@ -246,7 +250,7 @@ const assertions = [
     && typeof state?.tabsAudit?.stored === "string",
   ],
   [
-    "科研经验层次化目录与完整正文加载正常（主干零插件工具 + 插件含自身 bootstrap）",
+    "科研经验库层次化目录与完整正文加载正常（主干零插件工具 + 插件含自身 bootstrap）",
     state?.guidanceAudit?.entryCount >= 1
     && state?.guidanceAudit?.bodyLength >= 80
     && state?.guidanceAudit?.hasNoPluginTools === true

@@ -28,8 +28,8 @@ async function captureAgentConnections(win, basePng) {
   }
   await evaluate("document.querySelector('[data-nav-global=mcp]').click()");
   await wait(match(false));
-  const scoped = await evaluate(`document.querySelector('[data-nav-global=mcp]').textContent.trim() === "接入到AI" &&
-    document.querySelector('[data-testid=settings-mcp] h1').textContent === "接入到AI" &&
+  const scoped = await evaluate(`document.querySelector('[data-nav-global=mcp]').textContent.trim() === "AI 客户端接入" &&
+    document.querySelector('[data-testid=settings-mcp] h1').textContent === "AI 客户端接入" &&
     document.querySelectorAll('[data-agent]').length === 6 &&
     !document.querySelector('[data-agent=codex], [data-agent=mcode] [role=switch]') &&
     !!document.querySelector('[data-agent=mcode] button')`);
@@ -409,6 +409,8 @@ async function runDesktopSmoke({
         bearLoaded: document.querySelector('.db-brand-left img')?.naturalWidth === 256,
         noPluginShortcut: !document.querySelector('[data-testid^="sidebar-open-standalone-"]'),
         globalNavs,
+        globalGroups: [...document.querySelectorAll('[data-testid="sidebar-global-nav"] .db-global-group')]
+          .map(group => [...group.querySelectorAll('.db-nav-item-label')].map(el => el.textContent.trim())),
         navModules,
         hasTopicSwitcher: Boolean(document.querySelector('[data-testid="topic-switcher-trigger"]')),
         hasPluginNav: ${pluginNavSelector === null ? "false" : "Boolean(document.querySelector(" + JSON.stringify(pluginNavSelector) + "))"},
@@ -437,6 +439,7 @@ async function runDesktopSmoke({
       };
       const paint = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const isolated = !find('[data-testid=run-files-tree]') && !find('[data-task-detail-tab=annotations]');
+      const initialPatchLabel = find('[data-task-detail-tab=patches]')?.textContent.trim();
       const reader = () => find('[data-testid=run-report-reader] .db-reader-main');
       reader().scrollTop = 420;
       await paint();
@@ -505,7 +508,7 @@ async function runDesktopSmoke({
       const pdf = await wait('iframe.db-run-pdf');
       const pdfRail = !!find('[data-run-report="README.md"]') && !find('[data-testid=run-doc-outline] button');
       return {
-        rows: slot.querySelectorAll('[data-run-row]').length,
+        rows: slot.querySelectorAll('[data-run-row]').length, initialPatchLabel,
         dragged, resized, remembered, keyboard, reset, separateScroll, positions,
         isolated, fixed, scoped, switched, pdfRail, folded, hasFilesTree, subDocLoaded, outlineCount, scrollIsolated,
         hasArchivedTab: Boolean(find('[data-queue-tab=archived]')), pdf: pdf.src,
@@ -718,11 +721,11 @@ async function runDesktopSmoke({
       await wait('.wb-layout');
       const firstMs = Math.round(performance.now()-start);
       if (document.querySelector('.wb-page aside, .wb-page header') || !document.querySelector('.db-sidebar .wb-add')) throw Error("会话没有合并到主侧栏");
-      document.querySelector('.wb-page [aria-label="本机工具与供应商"],.wb-page .wb-get-runtime').click();
+      document.querySelector('.wb-page [aria-label="AI 工具管理"],.wb-page .wb-get-runtime').click();
       (await wait('.wb-dialog[open] .wb-tabs button:last-child')).click();
       await wait('.wb-dialog .wb-config-head');
       const ok=document.querySelector('.wb-dialog').textContent.includes('添加供应商')
-        && document.querySelector('.wb-dialog .wb-tabs button').textContent==='Agent配置'
+        && document.querySelector('.wb-dialog .wb-tabs button').textContent==='Agent 配置'
         && !document.querySelector('.wb-dialog .wb-model,.wb-dialog .wb-pick');
       return {firstMs,ok};
     })()`);
@@ -731,7 +734,7 @@ async function runDesktopSmoke({
     await mainWindow.webContents.executeJavaScript(`(async()=>{
       document.querySelector('[data-nav-global="agents"]').click();
       for(let i=0;i<200&&!document.querySelector('.wb-manager .wb-item');i++) await new Promise(r=>setTimeout(r,50));
-      if(!document.querySelector('.wb-manager .wb-item')) throw Error('未找到全局 Agent 管理工具列表');
+      if(!document.querySelector('.wb-manager .wb-item')) throw Error('未找到全局 AI 工具管理列表');
       const check=document.querySelector('.wb-manager .wb-check-all');
       if(!check)throw Error("缺少统一检查更新入口");
       if(!document.querySelector('.wb-manager .wb-runtime [data-tool="herdr"]')
@@ -757,7 +760,7 @@ async function runDesktopSmoke({
       document.querySelector('.wb-manager .wb-tabs button:last-child').click();
       for(let i=0;i<60&&!document.querySelector('.wb-manager .wb-config-head button:not(:disabled)');i++) await new Promise(r=>setTimeout(r,50));
       const page=document.querySelector('.wb-manager');
-      if(page.querySelector('.wb-tabs button').textContent!=='Agent配置'||!page.querySelector('.wb-config-head'))throw Error("Agent配置或供应商列表缺失");
+      if(page.querySelector('.wb-tabs button').textContent!=='Agent 配置'||!page.querySelector('.wb-config-head'))throw Error("Agent 配置或供应商列表缺失");
       if(page.querySelector('.wb-pick,.wb-model,[aria-label="配置目标"],[aria-label="默认模型 ID"]')||page.textContent.includes('仅改模型'))throw Error("供应商管理页仍显示切换控件");
     })()`);
     await capture(mainWindow, smokeScreenshot, "-agent-models");
@@ -930,7 +933,7 @@ async function runDesktopSmoke({
       await sleep(200);
     }
 
-    // 7. 验证「科研经验」层次化分类树与完整正文加载
+    // 7. 验证「科研经验库」层次化分类树与完整正文加载
     await mainWindow.webContents.executeJavaScript(`document.querySelector('[data-nav-global="guidance"]')?.click()`);
     await sleep(600);
     const coreGuidanceAudit = await mainWindow.webContents.executeJavaScript(`(async () => {
@@ -1118,7 +1121,7 @@ async function runDesktopSmoke({
       };
     })()`);
 
-    // 11. 验证「内核运行」生命周期（含真实点击 UI 停止/启动/重启按钮后状态保持 running）
+    // 11. 验证「内核服务」生命周期（含真实点击 UI 停止/启动/重启按钮后状态保持 running）
     await mainWindow.webContents.executeJavaScript(`document.querySelector('[data-nav-global="kernel"]')?.click()`);
     await sleep(350);
     const beforeLifecycle = await kernelProcess.refresh(configSummary);

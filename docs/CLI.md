@@ -10,14 +10,16 @@
 
 ## 安装和验证
 
-安装 Node.js 24 与 npm 后，在仓库根执行以下命令。Windows 也可依次双击 `install.cmd` 和 `run.cmd`。安装包含 CLI、用户配置和桌面工作台。Windows 默认创建桌面与开始菜单的 DashBear Kernel Manager 快捷方式，可从开始菜单右键固定到任务栏。第一条命令只在安装或更新时执行。
+按 [README 的环境检查步骤](../README.md#也可以自己安装) 确认 Node.js、npm 和 Git 可用后，在仓库根目录执行以下命令。Windows 也可依次双击 `install.cmd` 和 `run.cmd`。安装包含 CLI、用户配置和桌面工作台。Windows 默认创建桌面与开始菜单的 DashBear Kernel Manager 快捷方式，可从开始菜单右键固定到任务栏。第一条命令只在安装或更新时执行。
 
 ```text
 npm run setup
 npm run desktop
 ```
 
-打开管理台后，在「接入到AI」完成客户端登记。另开终端验证命令。
+如果 Windows PowerShell 提示禁止运行 `npm.ps1`，请将本文命令中的 `npm` 换成 `npm.cmd`，例如 `npm.cmd run setup` 和 `npm.cmd run desktop`。无需修改执行策略。
+
+打开管理台后，在「AI 客户端接入」完成客户端登记。另开终端验证命令。
 
 ```text
 dashbear --version
@@ -31,6 +33,28 @@ dashbear schema run archive --json
 - 安装到用户 `~/.local/bin`，该目录需在 shell 的 PATH。安装器不会修改 PATH。用 `npm run uninstall:cli` 卸载，安装与卸载均核对上次安装摘要，不覆盖同名用户文件。
 - 沿用当前 Agent 的 `DASHBEAR_KERNEL_TOKEN`。端口不同时设置 `DASHBEAR_KERNEL_URL` 为本机内核地址，例如 `http://127.0.0.1:37621`。CLI 请求 `/cli`，doctor 核对命令目录。此检查不代表其他客户端已加载工具。
 - 更新内核和 CLI 后，重启内核，客户端只注册 `/mcp` 并重新加载。桌面主进程更新后，须退出托盘并重新打开管理台。
+
+### Windows 安装排查
+
+双击 `run.cmd` 时，若缺少本地 Electron、内核或桌面构建产物，按 `Y` 可安装并在成功后启动。若已有安装窗口，请按 `N` 避免同时安装。安装完整时直接启动。
+
+安装中断后，按窗口末尾的失败阶段排查，处理后在原目录重跑 `install.cmd`。
+
+| 失败阶段 | 建议检查 |
+|---|---|
+| 检查安装环境 | 在新终端执行 `node -v` 和 `npm.cmd -v`，核对项目是否完整解压。 |
+| 安装或补齐项目依赖 | 找到第一条 `npm error`。网络异常时检查 npm 源，文件占用时先从托盘退出工作台。 |
+| 验证 SQLite | Windows x64 和 ARM64 默认使用预编译模块。检查 Node.js 版本和架构。 |
+| 准备 Electron | 先使用缓存，需下载时检查 GitHub Releases 的连接、代理和磁盘空间。每次最多等待 5 分钟，失败后自动重试一次。 |
+| 构建、命令行或快捷方式 | 按原始错误检查文件、目录权限和占用情况。仅快捷方式失败时可在项目根目录执行 `npm.cmd run shortcut:desktop`。 |
+
+旧版安装脚本在 Windows x64 或 ARM64 上可能对已有预编译文件的 `better-sqlite3` 调用 `node-gyp`。若日志同时出现 `better-sqlite3`、`node-gyp rebuild` 和 `Could not find any Visual Studio installation to use`，可在此版本的项目根目录用 PowerShell 执行以下命令。
+
+```powershell
+cmd.exe /d /c "set npm_config_ignore_scripts=true&& call install.cmd"
+```
+
+该设置只对本次命令有效。新版只在 Windows x64 和 ARM64 安装项目依赖时跳过依赖包的安装脚本，随后单独验证 SQLite、准备 Electron 并构建工作台，不修改全局 npm 配置。
 
 ## 使用命令
 

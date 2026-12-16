@@ -573,7 +573,7 @@ export function useProviders(initialAgent: string, manage: () => void) {
           ＋ 添加供应商
         </button>
       </div>
-      <p className="wb-muted">保存后，在「Agent配置」中选择模型。每个 CLI 只展示支持其协议的供应商。</p>
+      <p className="wb-muted">保存后，在「Agent 配置」中选择模型。每个 CLI 只展示支持其协议的供应商。</p>
       {items.length === 0 && (
         <div className="wb-no-providers">还没有自定义供应商。可继续使用原有登录或配置。</div>
       )}
@@ -634,7 +634,7 @@ export function useProviders(initialAgent: string, manage: () => void) {
             setEditing(undefined);
             void act(async () => {
               await refresh();
-              setToast("已保存。请在「Agent配置」中选择模型。");
+              setToast("已保存。请在「Agent 配置」中选择模型。");
             });
           }}
         />

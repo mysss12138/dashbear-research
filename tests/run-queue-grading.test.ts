@@ -182,6 +182,8 @@ describe("Run 治理队列分级与自动归档", { timeout: 60000 }, () => {
     const b = await createRun(k, topic.id, "beta");
     const c = await createRun(k, topic.id, "gamma");
     registerPatch(k, c.run, "validated");
+    registerPatch(k, c.run, "applied");
+    registerPatch(k, c.run, "reversed");
     const summarize = vi.spyOn(k.runGovernanceService, "summarize");
     const list = async (options: Record<string, unknown>) =>
       structuredContent<ListOutput & { nextCursor?: string }>(await k.client.invoke({
@@ -192,9 +194,13 @@ describe("Run 治理队列分级与自动归档", { timeout: 60000 }, () => {
     expect(first.queueCounts).toMatchObject({ active: 2, unlanded: 1 });
     expect(first.items[0]).not.toHaveProperty("checklist");
     expect(first.items[0]!.run.directoryPath).toBeTruthy();
+    expect(first.items[0]!.run).toMatchObject({ patchCount: 0 });
     expect(first.nextCursor).toBeTruthy();
     const second = await list({ view: "navigation", queue: "active", cursor: first.nextCursor });
     expect(new Set([first.items[0]!.run.id, second.items[0]!.run.id])).toEqual(new Set([a.run.id, b.run.id]));
+    const pending = await list({ view: "navigation", queue: "unlanded" });
+    expect(pending.items[0]!.run).toMatchObject({ id: c.run.id, patchCount: 3 });
+    expect(pending.items[0]).not.toHaveProperty("patches");
     const counts = await list({ view: "counts", search: "gamma" });
     expect(counts).toMatchObject({ items: [], total: 1, queueCounts: { unlanded: 1, active: 0 } });
     expect(counts.nextCursor).toBeUndefined();
@@ -306,6 +312,7 @@ describe("Run 治理队列分级与自动归档", { timeout: 60000 }, () => {
     execFileSync("git", ["init"], { cwd: k.workspaceA, windowsHide: true });
     const topic = await createTopic(k);
     const created = await createRun(k, topic.id, "auto-archive");
+    registerPatch(k, created.run, "applied");
 
     backdate(k, created.run.id, 25);
 
@@ -315,6 +322,11 @@ describe("Run 治理队列分级与自动归档", { timeout: 60000 }, () => {
     expect(item.queue).toBe("archived");
     expect(item.run.disposition).toBe("adopted");
     expect(listed.queueCounts.archived).toBe(1);
+
+    const archived = structuredContent<ListOutput>(await k.client.invoke({
+      name: "research_list_runs", arguments: { topicId: topic.id, queue: "archived", view: "navigation" },
+    }));
+    expect(archived.items[0]!.run).toMatchObject({ id: created.run.id, patchCount: 1 });
 
     const detail = await getRun(k, created.run.id);
     expect(detail.run.status).toBe("archived");

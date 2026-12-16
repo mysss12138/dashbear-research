@@ -32,7 +32,7 @@ DashBear 是你和 AI 共用的本地科研工作台。它把**做过什么、�
 请帮我安装 DashBear Research 并连接到我使用的 AI。
 仓库是 https://github.com/Lin-zhijie/dashbear-research
 如果已下载，请直接使用本地目录。检查 Node.js、npm 和 Git，按仓库说明完成安装。
-在 Windows 上请确认桌面快捷方式已创建，打开工作台，在「接入到AI」连接指定客户端。
+在 Windows 上请确认桌面快捷方式已创建，打开工作台，在「AI 客户端接入」连接指定客户端。
 检查本机服务和客户端登记结果。需要我手动登录或重启时，请告诉我怎么做。
 我使用的客户端是 Codex。
 ```
@@ -41,14 +41,35 @@ DashBear 是你和 AI 共用的本地科研工作台。它把**做过什么、�
 
 ### 也可以自己安装
 
-Windows 上先准备 **Node.js 24（含 npm）** 和 **Git**。首次安装需要联网。
+Windows 首次安装需要联网。先打开 **PowerShell** 或**命令提示符（cmd）**，逐行检查本机环境。
+
+```bat
+node -v
+npm.cmd -v
+git --version
+```
+
+如果三条命令都能显示版本号，且 Node.js 为 **22.x（从 22.12.0 起）、24.x 或 26.x**，可直接跳到「获取项目」。
+
+- 如果在 PowerShell 中运行 `npm -v` 提示禁止运行 `npm.ps1`，请改用 `npm.cmd -v`。能显示版本号即可继续，无需重装 Node.js 或修改执行策略。
+- 已有其他版本的 Node.js，请通过原安装渠道或版本管理器切换到兼容的 LTS 版本。
+- 已安装却提示找不到命令，请先重开终端，仍无法识别时检查 `PATH` 环境变量。
+
+**只运行缺少的组件对应的命令**。第一条安装 Node.js LTS（含 npm），第二条安装 Git。
+
+```bat
+winget install --id OpenJS.NodeJS.LTS --exact --source winget --no-upgrade
+winget install --id Git.Git --exact --source winget --no-upgrade
+```
+
+如果找不到 `winget`，可手动下载安装 [Node.js LTS](https://nodejs.org/zh-cn/download) 和 [Git for Windows](https://git-scm.com/install/windows)。安装或切换版本后，**关闭并重新打开终端**，再次运行上面的三条检查命令。
 
 1. **获取项目**　点击 GitHub 的 **Code → Download ZIP** 并解压，或运行 `git clone https://github.com/Lin-zhijie/dashbear-research.git`。
-2. **安装**　进入解压或克隆后的文件夹，双击 [`install.cmd`](install.cmd)，等待安装完成。安装程序会创建桌面和开始菜单快捷方式，请保留这个文件夹。
-3. **打开**　双击 [`run.cmd`](run.cmd)。下次也可以直接双击桌面上的 **DashBear Kernel Manager**。
-4. **连接 AI**　在左侧打开 **接入到AI**，找到你使用的客户端并打开对应开关。若该行显示「手动接入」，按提示完成配置，再点「重新检测」。
+2. **安装**　进入解压或克隆后的文件夹，双击 [`install.cmd`](install.cmd)，等到显示 `DashBear Kernel Manager installed` 再继续。安装程序会创建桌面和开始菜单快捷方式，请保留这个文件夹。
+3. **打开**　双击 [`run.cmd`](run.cmd) 或桌面上的 **DashBear Kernel Manager**。如果先打开了 `run.cmd`，按 `Y` 可安装并启动。已有安装窗口时按 `N`，等待原窗口完成。
+4. **连接 AI**　在左侧打开 **AI 客户端接入**，找到你使用的客户端并打开对应开关。若该行显示「手动接入」，按提示完成配置，再点「重新检测」。
 
-Linux 用户可在仓库目录依次运行 `npm run setup` 和 `npm run desktop`。客户端的接入方式见[客户端发现与接入](docs/管理台.md#客户端发现与接入)。
+Linux 用户可在仓库目录依次运行 `npm run setup` 和 `npm run desktop`。客户端的接入方式见[AI 客户端接入](docs/管理台.md#ai-客户端接入)。
 
 ### 注册第一个课题
 
@@ -93,12 +114,12 @@ Linux 用户可在仓库目录依次运行 `npm run setup` 和 `npm run desktop`
 
 | 入口 | 可以做什么 |
 | --- | --- |
-| **接入到AI** | 连接已有的 Codex、Claude Code、Cursor 等客户端，让它们在各自的界面里使用 DashBear。 |
+| **AI 客户端接入** | 连接已有的 Codex、Claude Code、Cursor 等客户端，让它们在各自的界面里使用 DashBear。 |
 | **会话** | 在当前课题目录里开多个 AI 会话，在聊天与终端之间切换。可以让一个会话检查数据，另一个整理报告。 |
-| **Agent 管理** | 在 Windows 上安装或更新本机工具，为 Codex CLI 和 Claude Code 配置供应商、选择模型或恢复原配置。 |
-| **工具与接口** | 集中搜索主干和插件的 MCP 工具、CLI 命令，查看参数、复制示例、跳到详细文档。 |
+| **AI 工具管理** | 在 Windows 上安装或更新本机工具，为 Codex CLI 和 Claude Code 配置供应商、选择模型或恢复原配置。 |
+| **命令与接口** | 集中搜索主干和插件的 MCP 工具、CLI 命令，查看参数、复制示例、跳到详细文档。 |
 
-工作台内的会话使用 Herdr 和本机 AI 工具。模型服务需要你自己的登录或 API 配置。切换供应商可能影响其他课题和客户端，确认前可查看影响范围。详见[会话](docs/管理台.md#会话)与 [Agent 管理](docs/管理台.md#agent-管理)。
+工作台内的会话使用 Herdr 和本机 AI 工具。模型服务需要你自己的登录或 API 配置。切换供应商可能影响其他课题和客户端，确认前可查看影响范围。详见[会话](docs/管理台.md#会话)与 [AI 工具管理](docs/管理台.md#ai-工具管理)。
 
 ### 留下改动和交接记录
 
@@ -132,8 +153,9 @@ DashBear Research 采用 [Apache License 2.0](LICENSE)。欢迎提交问题、�
 <details>
 <summary>安装、更新与本机数据</summary>
 
-- Windows 快捷方式缺失时，在仓库目录运行 `npm run shortcut:desktop`。移动仓库后需重新安装。
-- 更新前先从托盘退出工作台。更新代码后再次运行 `install.cmd`，打开工作台，在「内核运行」重启后台服务。关闭窗口会隐藏到托盘。
+- Windows 安装中断后，可在原目录重新运行 `install.cmd` 补齐依赖。若仍失败，请记录窗口末尾的失败阶段和对应的第一条报错，参见[安装排查](docs/CLI.md#windows-安装排查)。无需全局安装 Electron。
+- Windows 快捷方式缺失时，在仓库目录运行 `npm.cmd run shortcut:desktop`。移动仓库后需重新安装。
+- 更新前先从托盘退出工作台。更新代码后再次运行 `install.cmd`，打开工作台，在「内核服务」重启后台服务。关闭窗口会隐藏到托盘。
 - 如果 AI 找不到 `dashbear` 命令，请将 Windows 的 `%USERPROFILE%\.local\bin` 或 Linux 的 `~/.local/bin` 加入用户 PATH，重启客户端。可用 `dashbear doctor --json` 检查命令行连接。
 - 工作台和后台服务在本机运行。Windows 默认配置和数据库位于 `%LOCALAPPDATA%\DashBear\research-kernel`。项目文件和任务报告保存在项目目录，使用外部 AI 时按所选客户端和模型服务的设置发送内容。
 

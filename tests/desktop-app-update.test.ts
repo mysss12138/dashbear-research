@@ -1,4 +1,5 @@
 import { createRequire } from "node:module";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
@@ -7,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const require = createRequire(import.meta.url);
 const { latestTag, compare, createUpdater, gitFailure } = require("../desktop/lib/app-update.cjs");
 const { versionStore, electron } = require("../desktop/lib/version-store.cjs");
+const { installArgs, prepareRuntime } = require("../shared/install-dependencies.cjs");
 const { runtimePaths } = require("../desktop/lib/kernel-runtime.cjs");
 const sha = "a".repeat(40);
 const tag = sha + "\trefs/tags/v0.3.0";
@@ -37,6 +39,79 @@ async function mockRun(cwd: string, _command: string, args: string[]) {
   if (args[0] === "checkout") await fixture(cwd, "0.3.0");
   return "";
 }
+
+describe("Desktop dependency installation", () => {
+  it.runIf(process.platform === "win32")("asks before repair and never launches after refusal or failure", async () => {
+    await fs.copyFile("run.cmd", path.join(root, "run.cmd"));
+    await fs.writeFile(path.join(root, "npm.cmd"), "@echo launched %*\r\n@exit /b 0\r\n");
+    const installer = (code: number) => fs.writeFile(path.join(root, "install.cmd"),
+      "@echo repairing\r\n@exit /b " + code + "\r\n");
+    const start = (input: string) => spawnSync("cmd.exe", ["/d", "/c", "run.cmd"], {
+      cwd: root, input, encoding: "utf8", timeout: 5000, windowsHide: true,
+    });
+    await installer(1);
+    const refused = start("N\r\n");
+    expect(refused.status).toBe(1);
+    expect(refused.stdout).not.toMatch(/repairing|launched/);
+    const failed = start("Y\r\n");
+    expect(failed.status).toBe(1);
+    expect(failed.stdout).toContain("repairing");
+    expect(failed.stdout).not.toContain("launched");
+    await installer(0);
+    const repaired = start("Y\r\n");
+    expect(repaired.status).toBe(0);
+    expect(repaired.stdout).toContain("launched run desktop");
+    await fs.mkdir(path.join(root, "node_modules/.bin"), { recursive: true });
+    await fs.writeFile(path.join(root, "node_modules/.bin/electron.cmd"), "");
+    const ready = start("");
+    expect(ready.status).toBe(0);
+    expect(ready.stdout).not.toContain("repairing");
+  });
+
+  it.each(["x64", "arm64"])("uses bundled SQLite on Windows %s for setup and repair", arch => {
+    for (const existing of [false, true]) {
+      const args = installArgs(existing, "win32", arch);
+      expect(args[0]).toBe(existing ? "install" : "ci");
+      expect(args.includes("--no-save")).toBe(existing);
+      expect(args).toEqual(expect.arrayContaining(["--include=dev", "--include=optional", "--ignore-scripts"]));
+    }
+  });
+
+  it("keeps build scripts for other targets", () => {
+    expect(installArgs(false, "linux", "x64")).not.toContain("--ignore-scripts");
+    expect(installArgs(false, "win32", "ia32")).not.toContain("--ignore-scripts");
+  });
+
+  it("does not start an Electron download after SQLite fails", async () => {
+    const run = vi.fn().mockRejectedValue(Error("Cannot load native binding"));
+    await expect(prepareRuntime(run)).rejects.toThrow("SQLite");
+    expect(run).toHaveBeenCalledOnce();
+    expect(run.mock.calls[0]![0][1]).toContain("better-sqlite3");
+  });
+
+  it("retries only the bounded Electron installer after a transient failure", async () => {
+    const run = vi.fn().mockResolvedValueOnce("").mockRejectedValueOnce(Error("timeout")).mockResolvedValueOnce("");
+    await prepareRuntime(run);
+    expect(run).toHaveBeenCalledTimes(3);
+    expect(run.mock.calls[1]).toEqual([["node_modules/electron/install.js"], 300000]);
+    expect(run.mock.calls[2]).toEqual(run.mock.calls[1]);
+  });
+
+  it("reports a persistent download failure without publishing a ready update", async () => {
+    const request = vi.fn(async (cwd: string, command: string, args: string[]) => {
+      if (args[0] === "node_modules/electron/install.js") throw Error("connection reset");
+      return mockRun(cwd, command, args);
+    });
+    const updater = createUpdater(root, vi.fn(), request);
+    await updater.perform("check");
+    const result = await updater.perform("prepare");
+    expect(result.error).toContain("Electron");
+    expect(result.ready).toBeFalsy();
+    expect(request.mock.calls.filter(([, , args]) => args[0] === "node_modules/electron/install.js")).toHaveLength(2);
+    expect(request.mock.calls.some(([, , args]) => args.includes("build"))).toBe(false);
+    expect(versionStore(root).selected()).toBe(root);
+  });
+});
 
 describe("DashBear updates", () => {
   it("orders stable source tags numerically, including annotated tags, without requiring a release", () => {
@@ -86,6 +161,7 @@ describe("DashBear updates", () => {
     const updater = createUpdater(root, vi.fn(), request);
     expect(await updater.perform("check")).toMatchObject({ latest: "0.3.0", error: "" });
     expect((await updater.perform("prepare")).ready).toBe("0.3.0");
+    expect(request).toHaveBeenCalledWith(expect.any(String), "npm", installArgs(false), expect.any(Number));
     expect(request).toHaveBeenCalledWith(expect.any(String), "git", expect.arrayContaining(["fetch", ssh, "refs/tags/v0.3.0"]));
     const store = versionStore(root);
     const updated = createUpdater(store.resolve(store.read().ready), vi.fn(), request);

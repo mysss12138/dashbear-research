@@ -49,6 +49,7 @@ import {
   type TasksSubRoute,
   type ToolsSubRoute,
 } from "./navigation-history.js";
+import { globalViewTitles } from "./types.js";
 import type {
   AccentMode,
   GlobalViewId,
@@ -83,6 +84,13 @@ import { GitHistoryView } from "./views/GitHistoryView.js";
 import { PluginHostView } from "./views/PluginHostView.js";
 import { GuidanceView } from "./views/GuidanceView.js";
 import { SettingsView } from "./views/SettingsView.js";
+
+const globalNavGroups = [
+  [["kernel", CpuIcon]],
+  [["mcp", PlugIcon], ["agents", WrenchIcon], ["plugins", BlocksIcon]],
+  [["guidance", BookOpenIcon], ["tools", BookOpenIcon]],
+  [["diagnostics", ActivityIcon]],
+] as const;
 
 const MAX_ALIVE_TOPICS = 3;
 const Sessions = React.lazy(() => import("./views/Sessions.js"));
@@ -1262,19 +1270,7 @@ export const App: React.FC = () => {
   const resolvedTheme: "light" | "dark" = theme === "system" ? (resolvedDark ? "dark" : "light") : theme;
   const resolvedAccent: string = accent;
 
-  const globalTitle = useMemo(() => {
-    switch (globalView) {
-      case "kernel": return "内核运行";
-      case "mcp": return "接入到AI";
-      case "tools": return "工具与接口";
-      case "agents": return "Agent 管理";
-      case "plugins": return "插件管理";
-      case "guidance": return "科研经验";
-      case "diagnostics": return "诊断与日志";
-      case "appearance": return "外观与通用";
-      default: return null;
-    }
-  }, [globalView]);
+  const globalTitle = globalView ? globalViewTitles[globalView] : null;
 
   const [showFeedback, setShowFeedback] = useState(false);
   return (
@@ -1313,91 +1309,29 @@ export const App: React.FC = () => {
         </div>
 
         <div className="db-sidebar-scroll">
-          {/* Fixed Zone 1 (Top): System & Platform Capabilities (MiniMax Top-Left Style) */}
-          <div data-testid="sidebar-global-nav">
-            <button
-              type="button"
-              className={`db-nav-item ${globalView === "kernel" ? "is-active" : ""}`}
-              data-nav-global="kernel"
-              onClick={() => openGlobalView("kernel")}
-            >
-              <span className="db-nav-item-left">
-                <span className="db-nav-icon"><CpuIcon size={15} /></span>
-                <span className="db-nav-item-label">内核运行</span>
-              </span>
-              <span className={`db-dot is-${kernelState}`} />
-            </button>
-
-            <button
-              type="button"
-              className={`db-nav-item ${globalView === "agents" ? "is-active" : ""}`}
-              data-nav-global="agents"
-              onClick={() => { setAgentTarget(""); openGlobalView("agents"); }}
-            >
-              <span className="db-nav-item-left">
-                <span className="db-nav-icon"><WrenchIcon size={15} /></span>
-                <span className="db-nav-item-label">Agent 管理</span>
-              </span>
-            </button>
-            <button
-              type="button"
-              className={`db-nav-item ${globalView === "mcp" ? "is-active" : ""}`}
-              data-nav-global="mcp"
-              onClick={() => openGlobalView("mcp")}
-            >
-              <span className="db-nav-item-left">
-                <span className="db-nav-icon"><PlugIcon size={15} /></span>
-                <span className="db-nav-item-label">接入到AI</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className={`db-nav-item ${globalView === "tools" ? "is-active" : ""}`}
-              data-nav-global="tools"
-              onClick={() => openGlobalView("tools")}
-            >
-              <span className="db-nav-item-left">
-                <span className="db-nav-icon"><BookOpenIcon size={15} /></span>
-                <span className="db-nav-item-label">工具与接口</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className={`db-nav-item ${globalView === "plugins" ? "is-active" : ""}`}
-              data-nav-global="plugins"
-              onClick={() => openGlobalView("plugins")}
-            >
-              <span className="db-nav-item-left">
-                <span className="db-nav-icon"><BlocksIcon size={15} /></span>
-                <span className="db-nav-item-label">插件管理</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className={`db-nav-item ${globalView === "guidance" ? "is-active" : ""}`}
-              data-nav-global="guidance"
-              onClick={() => openGlobalView("guidance")}
-            >
-              <span className="db-nav-item-left">
-                <span className="db-nav-icon"><BookOpenIcon size={15} /></span>
-                <span className="db-nav-item-label">科研经验</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className={`db-nav-item ${globalView === "diagnostics" ? "is-active" : ""}`}
-              data-nav-global="diagnostics"
-              onClick={() => openGlobalView("diagnostics")}
-            >
-              <span className="db-nav-item-left">
-                <span className="db-nav-icon"><ActivityIcon size={15} /></span>
-                <span className="db-nav-item-label">诊断与日志</span>
-              </span>
-            </button>
+          <div data-testid="sidebar-global-nav" className="db-global-nav">
+            {globalNavGroups.map(group => (
+              <div key={group[0][0]} className="db-global-group">
+                {group.map(([id, Icon]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`db-nav-item ${globalView === id ? "is-active" : ""}`}
+                    data-nav-global={id}
+                    onClick={() => {
+                      if (id === "agents") setAgentTarget("");
+                      openGlobalView(id);
+                    }}
+                  >
+                    <span className="db-nav-item-left">
+                      <span className="db-nav-icon"><Icon size={15} /></span>
+                      <span className="db-nav-item-label">{globalViewTitles[id]}</span>
+                    </span>
+                    {id === "kernel" && <span className={`db-dot is-${kernelState}`} />}
+                  </button>
+                ))}
+              </div>
+            ))}
           </div>
 
           <div className="db-side-divider" />
@@ -1480,7 +1414,7 @@ export const App: React.FC = () => {
             className="db-footer-status"
             data-testid="kernel-status-pill"
             onClick={() => openGlobalView("kernel")}
-            title="内核运行状态"
+            title="内核服务状态"
           >
             <span className={`db-dot is-${kernelState}`} />
             <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -1766,7 +1700,7 @@ export const App: React.FC = () => {
               />
             )}
             {globalView === "agents" && (
-              <React.Suspense fallback={<div className="db-page-scroll">正在打开 Agent 管理…</div>}>
+              <React.Suspense fallback={<div className="db-page-scroll">正在打开 {globalViewTitles.agents}…</div>}>
                 <AgentManager key={agentTarget} agent={agentTarget}/>
               </React.Suspense>
             )}

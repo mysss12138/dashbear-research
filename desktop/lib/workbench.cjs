@@ -46,7 +46,7 @@ function registerWorkbench({ app, ipcMain, safeStorage }, window, lookup) {
       const topic = await lookup(key);
       const all = await tools.list();
       const bin = all.find((t) => t.id === "herdr")?.selected;
-      if (!bin) throw Error("内置会话需要 Herdr，请前往「Agent 管理」的「会话运行环境」安装。");
+      if (!bin) throw Error("内置会话需要 Herdr，请前往「AI 工具管理」的「会话运行环境」安装。");
       if (!entry || entry.root !== topic.workspaceRoot || entry.bin !== bin) {
         entry = { host: createHost({ binary: bin, topic }), root: topic.workspaceRoot, bin };
         if (hosts.size >= 24) hosts.delete(hosts.keys().next().value);

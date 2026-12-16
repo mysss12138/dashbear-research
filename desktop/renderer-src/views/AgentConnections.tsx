@@ -1,3 +1,4 @@
+import { globalViewTitles } from "../types.js";
 import React, { useEffect, useRef, useState } from "react";
 import { ChevronRightIcon, CopyIcon, RefreshIcon } from "../icons.js";
 import type { AgentConnection, ManagerState } from "../types.js";
@@ -94,8 +95,8 @@ export function AgentConnections({ state, onStateUpdated, onToast }: Props) {
 
   return <div className="ag-connections">
     <div className="db-page-header">
-      <div><h1>接入到AI</h1>
-        <p className="db-page-subtitle">开启你使用的 AI 客户端，重启客户端后在项目中新建会话，发送「把这个项目注册成课题」。</p>
+      <div><h1>{globalViewTitles.mcp}</h1>
+        <p className="db-page-subtitle">将 DashBear 连接到你正在使用的 AI 客户端。</p>
       </div>
       <React.Suspense fallback={null}><ToolsButton/></React.Suspense>
       <button className="db-btn" data-testid="detect-agents" onClick={refresh} disabled={!!busy}>
@@ -110,7 +111,7 @@ export function AgentConnections({ state, onStateUpdated, onToast }: Props) {
     </div>
     {(error || status?.error) && <p role="alert">{error || status?.error}</p>}
     <section className="db-section-card ag-list" aria-busy={!!busy}>
-      <header><h2>已发现的 Agent <span>{agents.length}</span></h2>
+      <header><h2>已发现的客户端 <span>{agents.length}</span></h2>
         {status?.checkedAt && <small>上次检测 {new Date(status.checkedAt).toLocaleTimeString()}</small>}
       </header>
       {!agents.length && <p>{busy || !status ? "正在查找本机客户端…" : "未发现支持的客户端。安装后首次启动客户端，再点重新检测。"}</p>}
@@ -125,7 +126,7 @@ export function AgentConnections({ state, onStateUpdated, onToast }: Props) {
             <div>发现位置 <code>{agent.evidence}</code></div>
             {agent.config && agent.config !== agent.evidence && <div>用户配置 <code>{agent.config}</code></div>}
             {agent.kind === "switch" && <div>仅管理 dashbear-research。独立探测不代表该客户端会话已加载工具。</div>}
-            {agent.kind === "manual" && agent.id !== "mcode" && <div>服务名 dashbear-research，使用 Streamable HTTP。认证头 Authorization 使用 Bearer 和当前 Agent 的 DASHBEAR_KERNEL_TOKEN 值。</div>}
+            {agent.kind === "manual" && agent.id !== "mcode" && <div>服务名 dashbear-research，使用 Streamable HTTP。认证头 Authorization 使用 Bearer 和当前客户端的 DASHBEAR_KERNEL_TOKEN 值。</div>}
           </div>
         </details>
         {agent.hint && <div className="ag-hint">{agent.hint}</div>}
@@ -140,5 +141,6 @@ export function AgentConnections({ state, onStateUpdated, onToast }: Props) {
         </div>
       </div>)}
     </section>
+    {agents.length > 0 && <p className="db-page-subtitle">接入后，重启客户端，在项目中新建会话并发送「把这个项目注册成课题」。</p>}
   </div>;
 }
